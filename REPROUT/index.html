@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>REPROUT • Accusé de reprout</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  color:#eaf2ff;
+  background:#020617;
+  overflow:hidden;
+}
+
+/* HEADER */
+header{
+  padding:16px;
+  text-align:center;
+  background:rgba(0,0,0,.6);
+  border-bottom:1px solid #1f6fff;
+}
+header h1{margin:0;font-size:24px}
+header p{margin:4px 0 0;color:#9bbcff;font-size:13px}
+
+/* MAIN CARD */
+main{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:calc(100vh - 72px);
+}
+.card{
+  background:rgba(10,20,50,.75);
+  border:1px solid #1f6fff;
+  border-radius:18px;
+  padding:20px;
+  width:100%;
+  max-width:420px;
+  box-shadow:0 0 40px rgba(31,111,255,.35);
+}
+
+/* FORM */
+textarea{
+  width:100%;
+  height:120px;
+  border-radius:12px;
+  border:1px solid #38bdf8;
+  padding:10px;
+  background:#020617;
+  color:white;
+  resize:none;
+}
+button{
+  border:none;
+  border-radius:12px;
+  padding:10px;
+  font-weight:700;
+  cursor:pointer;
+  background:#1f6fff;
+  color:white;
+}
+button:hover{filter:brightness(1.1)}
+.row{display:flex;gap:10px;margin-top:10px}
+#reproutBtn{
+  width:100%;
+  margin-top:14px;
+  font-size:16px;
+}
+
+/* DECOR IMAGES */
+.decor{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+}
+.sticker{
+  pointer-events:auto;
+  position:absolute;
+  width:220px;
+  height:140px;
+  background:none;
+  border:none;
+  cursor:pointer;
+  opacity:.6;
+  transition:.2s;
+}
+.sticker img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:16px;
+  border:1px solid #38bdf8;
+  box-shadow:0 0 25px rgba(31,111,255,.4);
+}
+.sticker:hover{opacity:.95;transform:scale(1.03)}
+.sticker span{
+  position:absolute;
+  right:8px;
+  bottom:8px;
+  background:rgba(0,0,0,.6);
+  border-radius:50%;
+  width:30px;
+  height:30px;
+  display:grid;
+  place-items:center;
+  font-weight:bold;
+}
+.s1{left:4%;top:18%}
+.s2{right:6%;top:14%}
+.s3{left:6%;bottom:12%}
+.s4{right:8%;bottom:10%}
+
+/* TOAST */
+#toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#1f6fff;
+  padding:10px 16px;
+  border-radius:999px;
+  opacity:0;
+  transition:.3s;
+}
+#toast.show{opacity:1}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎮 REPROUT</h1>
+  <p>Accusé de reprout — PS Blue Edition</p>
+</header>
+
+<div class="decor">
+  <button class="sticker s1" data-audio="audio-pierro">
+    <img src="assets/pierro.png"><span>▶</span>
+  </button>
+  <button class="sticker s2" data-audio="audio-mael">
+    <img src="assets/mael.png"><span>▶</span>
+  </button>
+  <button class="sticker s3" data-audio="audio-hugo">
+    <img src="assets/hugo.png"><span>▶</span>
+  </button>
+  <button class="sticker s4" data-audio="audio-axel">
+    <img src="assets/axel.png"><span>▶</span>
+  </button>
+</div>
+
+<audio id="audio-pierro" src="assets/audio-pierro.mp3"></audio>
+<audio id="audio-mael" src="assets/audio-mael.mp3"></audio>
+<audio id="audio-hugo" src="assets/audio-hugo.mp3"></audio>
+<audio id="audio-axel" src="assets/audio-axel.mp3"></audio>
+
+<main>
+  <div class="card">
+    <form id="reproutForm">
+      <textarea id="message" placeholder="Écris ton message..."></textarea>
+
+      <div class="row">
+        <button type="button" id="presetBtn">Preset GG</button>
+        <button type="button" id="copyBtn">Copier</button>
+      </div>
+
+      <button id="reproutBtn" type="submit">🚀 REPROUT</button>
+
+      <p style="font-size:12px;color:#9bbcff;margin-top:10px">
+        Destinataires fixes :<br>
+        mael.kazins@gmail.com<br>
+        hugo.santos34070@outlook.fr<br>
+        axelkrausz@gmail.com
+      </p>
+    </form>
+  </div>
+</main>
+
+<div id="toast">✅ Mail prêt à envoyer</div>
+
+<script>
+const RECIPIENTS =
+  "mael.kazins@gmail.com,hugo.santos34070@outlook.fr,axelkrausz@gmail.com";
+const SUBJECT = "Accusé de reprout";
+
+const form = document.getElementById("reproutForm");
+const msg = document.getElementById("message");
+const toast = document.getElementById("toast");
+
+document.getElementById("presetBtn").onclick = () =>
+  msg.value = "Accusé de reprout reçu ✅";
+
+document.getElementById("copyBtn").onclick = async () => {
+  if(!msg.value) return;
+  await navigator.clipboard.writeText(msg.value);
+  toast.classList.add("show");
+  setTimeout(()=>toast.classList.remove("show"),1000);
+};
+
+form.onsubmit = e => {
+  e.preventDefault();
+  if(!msg.value) return;
+  const link = `mailto:${RECIPIENTS}?subject=${encodeURIComponent(SUBJECT)}&body=${encodeURIComponent(msg.value)}`;
+  window.location.href = link;
+};
+
+const stickers = document.querySelectorAll(".sticker");
+const audios = document.querySelectorAll("audio");
+
+stickers.forEach(sticker=>{
+  sticker.onclick = ()=>{
+    const audio = document.getElementById(sticker.dataset.audio);
+    audios.forEach(a=>{a.pause();a.currentTime=0});
+    audio.play();
+  };
+});
+</script>
+
+</body>
+</html>
